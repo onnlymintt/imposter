@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🕵️ Trò Chơi Kẻ Giả Mạo - Pro Version 🤫</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8f4ff; /* Tím nhạt */
+            --primary-color: #b19cd9; /* Tím pastel */
+            --secondary-color: #d8bfd8;
+            --text-color: #4a3b52;
+            --card-bg: #ffffff;
+            --accent-color: #ff9eaa;
+        }
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 25px rgba(177, 156, 217, 0.2);
+            width: 90%;
+            max-width: 420px;
+            border: 3px solid var(--primary-color);
+        }
+        h1 {
+            color: #8e7cc3;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+        .screen { display: none; }
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        input, select {
+            width: 85%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid var(--secondary-color);
+            border-radius: 15px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 16px;
+            text-align: center;
+            outline: none;
+            background-color: #fffbfa;
+        }
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 4px 10px rgba(177, 156, 217, 0.5);
+            transition: all 0.2s ease;
+            font-family: 'Quicksand', sans-serif;
+        }
+        button:hover { background-color: #9a86c3; }
+        button:active { transform: scale(0.95); }
+        .role-text {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 20px;
+            background: #fbf7ff;
+            border-radius: 15px;
+            border: 2px dashed var(--primary-color);
+            line-height: 1.5;
+        }
+        .imposter-text { color: #ff6b81; font-size: 24px; }
+        .jester-text { color: #f39c12; font-size: 24px; }
+        .spy-text { color: #34495e; font-size: 24px; }
+        .cute-img { font-size: 55px; margin: 15px 0; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="setup-screen" class="screen active">
+        <h1>🕵️ Kẻ Giả Mạo 🤫</h1>
+        <div class="cute-img">👾🔮✨</div>
+        <p>Số lượng người chơi:</p>
+        <input type="number" id="total-players" min="4" max="20" value="5">
+        <p>Số lượng Kẻ giả mạo:</p>
+        <input type="number" id="total-imposters" min="1" max="5" value="1">
+        <p>Chế độ Đa vai trò (Hack não):</p>
+        <select id="role-mode">
+            <option value="basic">Cơ bản (Chỉ Dân & Giả mạo)</option>
+            <option value="advanced">Mở rộng (Thêm Kẻ phá bĩnh & Gián điệp)</option>
+        </select>
+        <br>
+        <button onclick="startGame()">Vào việc thuii 🚀</button>
+    </div>
+
+    <div id="pass-screen" class="screen">
+        <h1>Tới lượt ai đây? 🤔</h1>
+        <div class="cute-img">📱👀</div>
+        <p id="player-turn-text" style="font-size: 22px; font-weight: bold; color: var(--primary-color);"></p>
+        <p>Giấu kỹ màn hình, đừng để ai thấy nha!</p>
+        <button onclick="showRole()">Mở xem vai trò 🫣</button>
+    </div>
+
+    <div id="reveal-screen" class="screen">
+        <h1>Định mệnh của cậu...</h1>
+        <div id="role-display" class="role-text"></div>
+        <button onclick="nextPlayer()">Đã nhớ, giấu đi! 🔒</button>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <h1>Trận chiến bắt đầu! 🔥</h1>
+        <div class="cute-img">🗣️⚔️🔍</div>
+        <p style="font-size: 18px;">Chủ đề của ván này là:</p>
+        <div class="role-text" id="topic-display" style="color: #6c5ce7; background: #f0e6ff; border-color: #a29bfe;"></div>
+        <p style="text-align: left; font-size: 14px; color: #555;">
+            💡 <strong>Luật chơi:</strong> Miêu tả từ khóa bằng 1 câu. Kẻ giả mạo phải diễn sao cho giống Dân thường. Kẻ phá bĩnh (nếu có) phải chém gió để bị vote out!
+        </p>
+        <button onclick="resetGame()">Chơi lại ván mới 🔄</button>
+    </div>
+</div>
+
+<script>
+    const dictionary = {
+        "K-pop & Âm nhạc 🎤": ["Concert", "Lightstick", "Fanchant", "Nhóm nhạc nữ", "Main Vocal", "Album", "Photocard", "Debut", "Comeback", "Center"],
+        "Thuật ngữ Đại học 🎓": ["Chạy deadline", "Thuyết trình", "Rớt môn", "Học bổng", "Nghiên cứu khoa học", "Thư viện", "Gửi email", "Làm tiểu luận"],
+        "Marketing & Kinh doanh 📈": ["Khách hàng mục tiêu", "Định vị thương hiệu", "Chạy quảng cáo", "Chốt sale", "Phân tích dữ liệu", "Khảo sát", "Chiến lược", "Thị phần"],
+        "Món ăn GenZ hay ăn 🧋": ["Trà sữa", "Bánh tráng trộn", "Xiên bẩn", "Mì cay", "Lẩu thái", "Gà rán", "Kem bơ", "Cá viên chiên"],
+        "Vật dụng đi du lịch ✈️": ["Vali", "Hộ chiếu", "Kem chống nắng", "Kính râm", "Bản đồ", "Máy ảnh", "Sạc dự phòng", "Vé máy bay"],
+        "Sắc màu & Cảm xúc 🎨": ["Tím mộng mơ", "Vui vẻ", "Hồi hộp", "Hồng pastel", "Nổi giận", "Hoang mang", "Xanh hi vọng", "Thất vọng"],
+        "Động vật meme 🐕": ["Mèo mập", "Chó Shiba", "Chuột Capybara", "Hải cẩu", "Gấu trúc", "Chim cánh cụt", "Ếch xanh", "Khỉ"]
+    };
+
+    let playersRoles = [];
+    let currentPlayerIndex = 0;
+    let currentWord = "";
+    let currentTopic = "";
+    
+    // Bộ nhớ trạng thái: Lưu index của những người làm Imposter ván trước
+    let previousImposters = [];
+
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function startGame() {
+        const totalPlayers = parseInt(document.getElementById('total-players').value);
+        const totalImposters = parseInt(document.getElementById('total-imposters').value);
+        const roleMode = document.getElementById('role-mode').value;
+
+        if (totalPlayers < 4 && roleMode === "advanced") {
+            alert("Chế độ Mở rộng cần ít nhất 4 người chơi để cân bằng game!");
+            return;
+        }
+
+        // Random chọn chủ đề và từ khóa
+        const topics = Object.keys(dictionary);
+        currentTopic = topics[Math.floor(Math.random() * topics.length)];
+        const words = dictionary[currentTopic];
+        currentWord = words[Math.floor(Math.random() * words.length)];
+
+        // THUẬT TOÁN CHỐNG LẶP IMPOSTER
+        let pool = Array.from({length: totalPlayers}, (_, i) => i);
+        let availableForImposter = pool.filter(i => !previousImposters.includes(i));
+        
+        // Nếu số người chưa làm Imposter ít hơn số lượng Imposter cần thiết -> Reset lại lịch sử
+        if (availableForImposter.length < totalImposters) {
+            availableForImposter = [...pool];
+        }
+
+        let currentImposters = [];
+        for (let i = 0; i < totalImposters; i++) {
+            let randIdx = Math.floor(Math.random() * availableForImposter.length);
+            currentImposters.push(availableForImposter.splice(randIdx, 1)[0]);
+        }
+        
+        // Cập nhật lịch sử cho ván sau
+        previousImposters = [...currentImposters];
+
+        // Khởi tạo vai trò
+        playersRoles = Array(totalPlayers).fill("Dân thường");
+        currentImposters.forEach(idx => playersRoles[idx] = "Kẻ giả mạo");
+
+        // Bổ sung vai trò đặc biệt nếu chọn Advanced Mode
+        if (roleMode === "advanced") {
+            let remaining = pool.filter(i => !currentImposters.includes(i));
+            
+            // Random Thằng hề (Jester) - Muốn bị vote out
+            if (remaining.length > 0) {
+                let jesterIdx = Math.floor(Math.random() * remaining.length);
+                playersRoles[remaining[jesterIdx]] = "Kẻ phá bĩnh";
+                remaining.splice(jesterIdx, 1);
+            }
+            
+            // Random Gián điệp (Spy) - Phe Imposter nhưng biết từ
+            if (remaining.length > 0) {
+                let spyIdx = Math.floor(Math.random() * remaining.length);
+                playersRoles[remaining[spyIdx]] = "Gián điệp";
+            }
+        }
+
+        currentPlayerIndex = 0;
+        preparePassScreen();
+    }
+
+    function preparePassScreen() {
+        document.getElementById('player-turn-text').innerText = `Người chơi số ${currentPlayerIndex + 1}`;
+        switchScreen('pass-screen');
+    }
+
+    function showRole() {
+        const roleDisplay = document.getElementById('role-display');
+        const role = playersRoles[currentPlayerIndex];
+
+        if (role === "Kẻ giả mạo") {
+            roleDisplay.innerHTML = `<span class="imposter-text">😈 KẺ GIẢ MẠO 😈</span><br><br>Cậu không biết từ khóa. Hãy rình rập và hùa theo người khác!`;
+        } else if (role === "Kẻ phá bĩnh") {
+            roleDisplay.innerHTML = `<span class="jester-text">🤡 KẺ PHÁ BĨNH 🤡</span><br><br>Cậu không biết từ khóa. Nhiệm vụ của cậu là <strong>khiến mọi người vote mình</strong> để giành chiến thắng!`;
+        } else if (role === "Gián điệp") {
+            roleDisplay.innerHTML = `<span class="spy-text">🕵️ GIÁN ĐIỆP 🕵️</span><br><br>Từ khóa: <strong>${currentWord}</strong><br><br>Cậu cùng phe với Kẻ giả mạo. Hãy miêu tả sai lệch để bảo vệ đồng đội!`;
+        } else {
+            roleDisplay.innerHTML = `😇 Dân thường 😇<br><br>Từ khóa: <strong>${currentWord}</strong>`;
+        }
+        switchScreen('reveal-screen');
+    }
+
+    function nextPlayer() {
+        currentPlayerIndex++;
+        if (currentPlayerIndex < playersRoles.length) {
+            preparePassScreen();
+        } else {
+            document.getElementById('topic-display').innerText = currentTopic;
+            switchScreen('game-screen');
+        }
+    }
+
+    function resetGame() {
+        switchScreen('setup-screen');
+    }
+</script>
+
+</body>
+</html>
